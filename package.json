@@ -1,0 +1,56 @@
+{
+  "name": "aditus",
+  "version": "0.1.0",
+  "description": "Accessible site navigation: inline pills on wide screens, and a shade that unrolls from a menu button on phones",
+  "keywords": [
+    "navigation",
+    "nav",
+    "menu",
+    "web components",
+    "accessibility"
+  ],
+  "homepage": "https://pmcintosh.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prmgrammer/aditus.git"
+  },
+  "bugs": "https://github.com/prmgrammer/aditus/issues",
+  "license": "MIT",
+  "author": "Paul McIntosh",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./nav": {
+      "types": "./dist/nav.d.ts",
+      "default": "./dist/nav.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "default": "./dist/element.js"
+    },
+    "./aditus.css": "./aditus.css"
+  },
+  "files": [
+    "dist",
+    "aditus.css",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

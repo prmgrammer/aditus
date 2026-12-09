@@ -1,0 +1,265 @@
+/*
+ * Aditus: navigation links as pills, and a shade on narrow screens.
+ *
+ * Works with or without the script: the links are ordinary markup, so they
+ * look right before `<aditus-nav>` is defined and with JavaScript off (they wrap
+ * on narrow screens). The script measures the space: when the pills don't fit
+ * on one row it draws them as a compact bar, and when that doesn't fit either
+ * it adds the menu button and the shade. Set the
+ * --aditus-* custom properties on aditus-nav and .aditus-button (or any ancestor
+ * of both) to restyle them.
+ */
+
+/* The links, then anything else in the element (such as a theme switch). */
+aditus-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aditus-extras-gap, 12px 24px);
+}
+
+aditus-nav[hidden] {
+  display: none;
+}
+
+aditus-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aditus-gap, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An item holds its link and anything hung off it, such as a note. */
+aditus-nav li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+aditus-nav li > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--aditus-height, 40px);
+  padding: var(--aditus-padding, 0 1em);
+  border: var(--aditus-border-width, 1px) solid var(--aditus-border-color, transparent);
+  border-radius: var(--aditus-radius, 999px);
+  background: var(--aditus-background, transparent);
+  box-shadow: var(--aditus-shadow, none);
+  color: var(--aditus-color, inherit);
+  font-weight: var(--aditus-font-weight, inherit);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+
+aditus-nav li > a:first-child:hover {
+  border-color: var(--aditus-hover-border-color, color-mix(in srgb, currentColor 45%, transparent));
+  background: var(--aditus-hover-background, color-mix(in srgb, currentColor 8%, transparent));
+  box-shadow: var(--aditus-hover-shadow, none);
+  color: var(--aditus-hover-color, var(--aditus-color, inherit));
+}
+
+aditus-nav li > a:first-child:focus-visible {
+  outline: var(--aditus-focus-width, 2px) solid var(--aditus-focus-color, currentColor);
+  outline-offset: var(--aditus-focus-offset, 2px);
+}
+
+aditus-nav li > a:first-child[aria-current]:not([aria-current='false']) {
+  border-color: var(--aditus-current-border-color, transparent);
+  background: var(--aditus-current-background, CanvasText);
+  box-shadow: var(--aditus-current-shadow, none);
+  color: var(--aditus-current-color, Canvas);
+  font-weight: var(--aditus-current-font-weight, var(--aditus-font-weight, inherit));
+}
+
+/*
+ * The compact bar: when the pills would wrap, the links join into one rounded
+ * track, shorter and tighter, with the current page still filled.
+ */
+aditus-nav[data-aditus-compact] {
+  gap: var(--aditus-compact-extras-gap, 8px 12px);
+}
+
+aditus-nav[data-aditus-compact] ul {
+  gap: var(--aditus-compact-gap, 2px);
+  padding: var(--aditus-compact-inset, 3px);
+  border: var(--aditus-border-width, 1px) solid
+    var(--aditus-compact-border-color, color-mix(in srgb, currentColor 35%, transparent));
+  border-radius: var(--aditus-radius, 999px);
+  background: var(--aditus-compact-background, transparent);
+  box-shadow: var(--aditus-compact-shadow, none);
+}
+
+aditus-nav[data-aditus-compact] li > a:first-child {
+  min-height: var(--aditus-compact-height, 32px);
+  padding: var(--aditus-compact-padding, 0 0.75em);
+  border-color: transparent;
+  box-shadow: none;
+  font-size: var(--aditus-compact-font-size, 0.9em);
+}
+
+aditus-nav[data-aditus-compact] li > a:first-child[aria-current]:not([aria-current='false']) {
+  box-shadow: var(--aditus-compact-current-shadow, var(--aditus-current-shadow, none));
+}
+
+/* The menu button, which Aditus adds just before aditus-nav. Shown only while collapsed. */
+.aditus-button {
+  position: relative;
+  z-index: calc(var(--aditus-shade-z, 100) + 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: var(--aditus-height, 40px);
+  margin: 0;
+  padding: var(--aditus-button-padding, 0 1em);
+  border: var(--aditus-border-width, 1px) solid
+    var(--aditus-button-border-color, color-mix(in srgb, currentColor 45%, transparent));
+  border-radius: var(--aditus-radius, 999px);
+  background: var(--aditus-button-background, transparent);
+  box-shadow: var(--aditus-button-shadow, none);
+  color: var(--aditus-button-color, var(--aditus-color, inherit));
+  font: inherit;
+  font-weight: var(--aditus-font-weight, inherit);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.aditus-button[hidden] {
+  display: none;
+}
+
+.aditus-button:focus-visible {
+  outline: var(--aditus-focus-width, 2px) solid var(--aditus-focus-color, currentColor);
+  outline-offset: var(--aditus-focus-offset, 2px);
+}
+
+.aditus-button[aria-expanded='true'] {
+  border-color: var(--aditus-button-open-border-color, var(--aditus-button-border-color, color-mix(in srgb, currentColor 45%, transparent)));
+  box-shadow: var(--aditus-button-open-shadow, var(--aditus-button-shadow, none));
+}
+
+/* Three bars that turn into a cross while the shade is open. */
+.aditus-icon {
+  position: relative;
+  display: inline-block;
+  width: 1.1em;
+  height: 0.8em;
+}
+
+.aditus-icon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+
+.aditus-icon span:nth-child(1) {
+  top: 0;
+}
+
+.aditus-icon span:nth-child(2) {
+  top: calc(50% - 1px);
+}
+
+.aditus-icon span:nth-child(3) {
+  bottom: 0;
+}
+
+.aditus-button[aria-expanded='true'] .aditus-icon span:nth-child(1) {
+  transform: translateY(calc(0.4em - 1px)) rotate(45deg);
+}
+
+.aditus-button[aria-expanded='true'] .aditus-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.aditus-button[aria-expanded='true'] .aditus-icon span:nth-child(3) {
+  transform: translateY(calc(-0.4em + 1px)) rotate(-45deg);
+}
+
+/*
+ * The shade: the whole element, dropped from the top of the page. It is part
+ * of the page (absolute, against the page itself while no ancestor is
+ * positioned), so it scrolls with your header and the menu button stays in
+ * place over it. Give anything else that should show over the shade, such as a
+ * logo, a z-index above --aditus-shade-z.
+ */
+aditus-nav[data-aditus-collapsed] {
+  position: var(--aditus-shade-position, absolute);
+  inset: 0 0 auto;
+  z-index: var(--aditus-shade-z, 100);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--aditus-shade-gap, 20px);
+  max-height: var(--aditus-shade-max-height, none);
+  overflow-y: auto;
+  padding: var(--aditus-shade-padding, 76px 20px 28px);
+  background: var(--aditus-shade-background, Canvas);
+  box-shadow: var(--aditus-shade-shadow, 0 12px 32px rgb(0 0 0 / 0.3));
+  color: var(--aditus-shade-color, inherit);
+}
+
+aditus-nav[data-aditus-collapsed] ul {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+aditus-nav[data-aditus-collapsed] li {
+  flex-wrap: wrap;
+}
+
+aditus-nav[data-aditus-collapsed] li > a:first-child {
+  flex: 1;
+  min-height: var(--aditus-shade-height, 48px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  aditus-nav li > a:first-child,
+  .aditus-icon span {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  aditus-nav li > a:first-child {
+    border-color: LinkText;
+  }
+
+  .aditus-button {
+    border-color: ButtonText;
+  }
+
+  aditus-nav[data-aditus-collapsed] {
+    border-bottom: 2px solid CanvasText;
+  }
+
+  aditus-nav[data-aditus-compact] ul {
+    border-color: LinkText;
+  }
+
+  aditus-nav[data-aditus-compact] li > a:first-child {
+    border-color: transparent;
+  }
+
+  aditus-nav li > a:first-child[aria-current]:not([aria-current='false']) {
+    forced-color-adjust: none;
+    border-color: SelectedItem;
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+}
